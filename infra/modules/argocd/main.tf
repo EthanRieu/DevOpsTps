@@ -2,6 +2,10 @@ variable "version_chart" {
   type = string
 }
 
+variable "depot" {
+  type = string
+}
+
 resource "helm_release" "argocd" {
   name             = "argocd"
   repository       = "https://argoproj.github.io/argo-helm"
@@ -10,4 +14,35 @@ resource "helm_release" "argocd" {
   namespace        = "argocd"
   create_namespace = true
   timeout          = 600
+}
+
+resource "helm_release" "racine" {
+  name       = "racine"
+  repository = "https://argoproj.github.io/argo-helm"
+  chart      = "argocd-apps"
+  version    = "2.0.6"
+  namespace  = "argocd"
+
+  values = [yamlencode({
+    applications = {
+      racine = {
+        namespace = "argocd"
+        project   = "default"
+        source = {
+          repoURL        = var.depot
+          targetRevision = "main"
+          path           = "deploy/argocd"
+        }
+        destination = {
+          server    = "https://kubernetes.default.svc"
+          namespace = "argocd"
+        }
+        syncPolicy = {
+          automated = {}
+        }
+      }
+    }
+  })]
+
+  depends_on = [helm_release.argocd]
 }
