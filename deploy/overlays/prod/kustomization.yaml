@@ -5,7 +5,8 @@ resources:
   - ../../base
 images:
   - name: api
-    newTag: initial
+    newName: ghcr.io/ethanrieu/devopstps
+    newTag: ecc9f803
 replicas:
   - name: api
     count: 2
