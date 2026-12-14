@@ -6,4 +6,4 @@ resources:
 images:
 - name: api
   newName: ghcr.io/ethanrieu/devopstps
-  newTag: 38beffae
+  newTag: ecc9f803
