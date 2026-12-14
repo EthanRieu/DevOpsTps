@@ -3,7 +3,7 @@ name: pipeline
 on:
   push:
     branches: [main]
-    paths: ["app/**"]
+    paths: ["app/**", ".github/workflows/**"]
 
 permissions:
   contents: write
@@ -29,7 +29,20 @@ jobs:
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
 
-      - name: Construire et pousser l'image
+      - name: Construire l'image
+        run: |
+          docker buildx build --platform linux/amd64 --load \
+            --build-arg VERSION=$TAG -t $IMAGE:$TAG app
+
+      - name: Scanner l'image (bloquant)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ env.TAG }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Pousser l'image
         run: |
           docker buildx build --platform linux/amd64,linux/arm64 \
             --build-arg VERSION=$TAG -t $IMAGE:$TAG --push app
